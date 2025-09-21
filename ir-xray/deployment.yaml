@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: xray
+  labels:
+    app: xray
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: xray
+  template:
+    metadata:
+      labels:
+        app: xray
+    spec:
+      volumes:
+        - name: xray-secret
+          secret:
+            secretName: xray-secret
+      containers:
+        - name: xray
+          image: teddysun/xray
+          volumeMounts:
+            - mountPath: /etc/xray
+              name: xray-disk-49jm41ai46
+          ports:
+            - containerPort: 9000
+        - name: debug
+          image: archlinux
+          command: ["/bin/sh", "-c", "while true; do sleep 60; done"]
+          volumeMounts:
+            - mountPath: /var/xray
+              name: xray-disk-49jm41ai46
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: xray
+spec:
+  type: LoadBalancer
+  selector:
+    app: xray
+  ports:
+    - protocol: TCP
+      port: 9000
+      targetPort: 9000
